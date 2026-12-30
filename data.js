@@ -121,7 +121,7 @@ window.DAY9_DATA = {
     audit: [
       { title: 'Đã đạt ở bản chạy thật (VinFast B1)', body: 'Đủ 6 bước gốc trên Dream, đúng 4 con số nguyên văn, count-up hoạt động thật, nhạc Lyria 4 -17,3 dB, tốn đúng 821 credit (2A: 6,1 · 2B: 5,1 · 3: 300 · 4: 120 · 5: 390).' },
       { title: 'Điểm yếu thật phát hiện khi soi frame', body: 'Tiêu đề ngắt chữ "Quãng / Đường"; giây 0,8s vùng giữa hơi trống; 4 thẻ đều nhau và thanh thời gian sạc dễ gây hiểu nhầm (sạc nhanh hơn lại có thanh ngắn hơn). Nên chỉnh ở v2 trước khi chạy hàng loạt.' },
-      { title: 'Còn thiếu so với đề Day 9', body: 'Mới chạy 1/9 lượt (cần thêm VinFast B2–B3, V-Green B1–B3, FPT B1–B3) và chưa bật nút "Chia sẻ trong thương hiệu" trong hộp thoại Chia sẻ của Dream.' }
+      { title: 'Còn thiếu so với đề Day 9', body: 'Đã nâng prompt Bước 5 lên v2, bật Chia sẻ trong thương hiệu và tạo Liên kết bản chụp. Còn cần chạy lại Bước 5 trên v2 để kiểm định, rồi chạy nốt 8 brief còn lại (VinFast B2–B3, V-Green B1–B3, FPT B1–B3).' }
     ]
   },
 
@@ -253,7 +253,7 @@ window.DAY9_DATA = {
     audit: [
       { title: 'Đã đạt ở bản chạy thật (Vinhomes B1)', body: 'Seedream 5.5 gắn ảnh tham chiếu giữ tỷ lệ 4:3 cực sát: đúng cửa, cửa sổ, cảnh xe bên ngoài, đầu phun trần và vân sàn. Tốn đúng 613 credit (2: 16 · 3: 420 · 4: 177).' },
       { title: 'Lỗi thật phát hiện cần sửa ở v2', body: 'Dòng dấu AI trắng do hệ thống Dream tự đóng ở mép trên giữa đè thẳng lên tiêu đề đen của bảng Trước/Sau; khung ảnh 962×903 hơi vuông làm cắt sát mép sofa/tranh. Cần đẩy bố cục tiêu đề + đổi khung 4:3.' },
-      { title: 'Còn thiếu so với đề Day 9', body: 'Mới chạy 1/9 lượt (cần thêm Vinhomes B2–B3, Vincom Retail B1–B3, Vinpearl B1–B3) và chưa bật nút "Chia sẻ trong thương hiệu" trong hộp thoại Chia sẻ của Dream.' }
+      { title: 'Còn thiếu so với đề Day 9', body: 'Đã nâng prompt Bước 4 lên v2 (dải đỉnh chống đè dấu AI + khung 4:3 không xén sofa/tranh), bật Chia sẻ trong thương hiệu và tạo Liên kết bản chụp. Còn cần chạy lại Bước 4 trên v2 để kiểm định, rồi chạy nốt 8 brief còn lại.' }
     ]
   }
 };
