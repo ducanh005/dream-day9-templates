@@ -67,10 +67,16 @@
     }
   }
 
+  const T7_CONTEXT_BG = {
+    vinfast: 'assets/bg/bg_t7_vinfast.jpg',
+    vgreen: 'assets/bg/bg_t7_vgreen.jpg',
+    fpt: 'assets/bg/bg_t7_fpt.jpg',
+  };
+
   function syncAmbientForState() {
     if (state.tab === 't7') {
-      const first = D.t7.briefs.find((b) => b.brand_key === state.t7Brand && b.output) || D.t7.briefs.find((b) => b.output);
-      if (first && first.output) setAmbientBackdrop(first.output.poster);
+      const url = T7_CONTEXT_BG[state.t7Brand] || T7_CONTEXT_BG.vinfast;
+      setAmbientBackdrop(url);
     } else {
       const sel = D.t8.briefs.find((b) => b.id === state.baSelectedId && b.output) || D.t8.briefs.find((b) => b.output);
       if (sel && sel.output) setAmbientBackdrop(sel.output.staged);
