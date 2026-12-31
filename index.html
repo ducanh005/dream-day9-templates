@@ -8,9 +8,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261231b" />
+  <link rel="stylesheet" href="styles.css?v=20261231c" />
 </head>
-<body>
+<body data-theme="t7">
+  <div class="ambient-stage" aria-hidden="true">
+    <div class="ambient-img" id="ambient-img-a"></div>
+    <div class="ambient-img" id="ambient-img-b"></div>
+    <div class="ambient-veil"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
   <header class="topbar">
     <div class="container topbar-inner">
       <a href="#top" class="brand-mark">
@@ -34,6 +41,7 @@
   </header>
 
   <section class="hero" id="top">
+    <div class="hero-backdrop" id="hero-backdrop" aria-hidden="true"></div>
     <div class="container hero-grid">
       <div>
         <div class="eyebrow">Challenge Day 9 · Hạn nộp 14:00 thứ Năm 31/12/2026</div>
@@ -49,9 +57,9 @@
           <button class="btn btn-ghost" type="button" id="copy-page-url">Sao chép link trang</button>
         </div>
         <div class="section-nav">
-          <a class="anchor-pill" href="#results">Kết quả chạy thử</a>
-          <a class="anchor-pill" href="#architecture">Cấu trúc bước</a>
-          <a class="anchor-pill" href="#roi">Lý do chi ≥ $1.000/năm</a>
+          <a class="anchor-pill" href="#results" data-jump="results">Kết quả chạy thử</a>
+          <a class="anchor-pill" href="#architecture" data-jump="architecture">Cấu trúc bước</a>
+          <a class="anchor-pill" href="#roi" data-jump="roi">Lý do chi ≥ $1.000/năm</a>
         </div>
       </div>
 
@@ -141,7 +149,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="data.js?v=20261231b"></script>
-  <script src="app.js?v=20261231b"></script>
+  <script src="data.js?v=20261231c"></script>
+  <script src="app.js?v=20261231c"></script>
 </body>
 </html>

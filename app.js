@@ -46,6 +46,37 @@
     return '$' + Math.round(n).toLocaleString('vi-VN');
   }
 
+  let ambientSlot = 'a';
+  let currentAmbientUrl = '';
+  function setAmbientBackdrop(imgUrl) {
+    if (!imgUrl || imgUrl === currentAmbientUrl) return;
+    currentAmbientUrl = imgUrl;
+    const layerA = $('#ambient-img-a');
+    const layerB = $('#ambient-img-b');
+    const heroBg = $('#hero-backdrop');
+    if (layerA && layerB) {
+      const next = ambientSlot === 'a' ? layerB : layerA;
+      const prev = ambientSlot === 'a' ? layerA : layerB;
+      next.style.backgroundImage = `url("${imgUrl}")`;
+      next.classList.add('active');
+      prev.classList.remove('active');
+      ambientSlot = ambientSlot === 'a' ? 'b' : 'a';
+    }
+    if (heroBg) {
+      heroBg.style.backgroundImage = `url("${imgUrl}")`;
+    }
+  }
+
+  function syncAmbientForState() {
+    if (state.tab === 't7') {
+      const first = D.t7.briefs.find((b) => b.brand_key === state.t7Brand && b.output) || D.t7.briefs.find((b) => b.output);
+      if (first && first.output) setAmbientBackdrop(first.output.poster);
+    } else {
+      const sel = D.t8.briefs.find((b) => b.id === state.baSelectedId && b.output) || D.t8.briefs.find((b) => b.output);
+      if (sel && sel.output) setAmbientBackdrop(sel.output.staged);
+    }
+  }
+
   function formatT7Brief(b) {
     return [
       `Logo: ${b.logo}`,
@@ -130,6 +161,7 @@
       btn.addEventListener('click', () => {
         state.t7Brand = btn.dataset.t7Brand;
         renderT7();
+        syncAmbientForState();
       });
     });
 
@@ -179,7 +211,7 @@
 
       const rawBrief = formatT7Brief(b);
       return `
-        <article class="brief-card ${b.output ? 'done' : ''}">
+        <article class="brief-card ${b.output ? 'done' : ''} ${b.id === state.baSelectedId ? 'is-selected' : ''}">
           <div class="card-head">
             <div class="card-brand">
               <img src="assets/logos/${brandObj.logo}" alt="${esc(brandObj.name)}" />
@@ -334,7 +366,10 @@
     $$('[data-t8-brand]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.t8Brand = btn.dataset.t8Brand;
+        const firstInBrand = D.t8.briefs.find((x) => x.brand_key === state.t8Brand && x.output);
+        if (firstInBrand) state.baSelectedId = firstInBrand.id;
         renderT8();
+        syncAmbientForState();
       });
     });
 
@@ -345,7 +380,7 @@
       const rawBrief = formatT8Brief(b);
       const imgSrc = b.output ? b.output.clean : `assets/rooms/${b.room_image}`;
       return `
-        <article class="brief-card ${b.output ? 'done' : ''}">
+        <article class="brief-card ${b.output ? 'done' : ''} ${b.id === state.baSelectedId ? 'is-selected' : ''}">
           <div class="card-head">
             <div class="card-brand">
               <img class="${brandObj.darkLogo ? 'dark-pill' : ''}" src="assets/logos/${brandObj.logo}" alt="${esc(brandObj.name)}" />
@@ -390,6 +425,7 @@
         state.baSelectedId = btn.dataset.selectBa;
         state.baMode = 'slider';
         renderT8();
+        syncAmbientForState();
         $('#t8-featured').scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
@@ -475,13 +511,25 @@
 
   function setTab(tab) {
     state.tab = tab;
+    document.body.dataset.theme = tab;
     $$('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
     $('#panel-t7').classList.toggle('active', tab === 't7');
     $('#panel-t8').classList.toggle('active', tab === 't8');
     const url = new URL(window.location.href);
     url.searchParams.set('tab', tab);
     history.replaceState(null, '', url.toString());
+    syncAmbientForState();
   }
+
+  $$('[data-jump]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const key = link.dataset.jump;
+      const targetId = state.tab === 't8' ? `t8-${key}` : key;
+      const el = document.getElementById(targetId);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
 
   $$('.tab-btn').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
   $('#copy-page-url').addEventListener('click', () => copyText(window.location.href, 'link trang Day 9'));
