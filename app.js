@@ -5,6 +5,7 @@
     t7Brand: 'vinfast',
     t8Brand: 'vinhomes',
     baMode: 'slider',
+    baSelectedId: 'vh_b1',
   };
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -231,9 +232,12 @@
   function renderT8() {
     renderPipeline('#t8-pipeline', D.t8.steps, 'accent-t8');
 
-    const featured = D.t8.briefs.find((b) => b.output);
+    const featured = D.t8.briefs.find((b) => b.id === state.baSelectedId && b.output) || D.t8.briefs.find((b) => b.output);
     if (featured) {
+      state.baSelectedId = featured.id;
       const o = featured.output;
+      const bObj = D.t8.brands.find((x) => x.key === featured.brand_key) || D.t8.brands[0];
+      const runCredits = o.credits || D.t8.sampleCredits;
       let stageHtml = '';
       if (state.baMode === 'slider') {
         stageHtml = `
@@ -258,9 +262,9 @@
         <div class="featured-ba">
           <div class="featured-top">
             <div class="card-brand">
-              <img src="assets/logos/${featured.logo}" alt="Vinhomes" />
-              <span>Bản chạy thật đầu tiên · ${esc(featured.brand_industry)}</span>
-              <span class="badge badge-done">✓ Đã chạy thật · ${D.t8.sampleCredits} cr</span>
+              <img class="${bObj.darkLogo ? 'dark-pill' : ''}" src="assets/logos/${featured.logo}" alt="${esc(bObj.name)}" />
+              <span>${esc(featured.brand_industry)}</span>
+              <span class="badge badge-done">✓ Đã chạy thật · ${runCredits} cr</span>
             </div>
             <div class="view-modes" role="tablist" aria-label="Chế độ xem ảnh">
               <button class="mode-btn ${state.baMode === 'slider' ? 'active' : ''}" data-ba-mode="slider" type="button">Kéo Trước / Sau</button>
@@ -280,7 +284,7 @@
                 ${o.specs.map((sp) => `<span class="spec-chip">${esc(sp)}</span>`).join('')}
               </div>
               <details class="brief-drawer">
-                <summary>Xem brief gốc Vinhomes B1 ▾</summary>
+                <summary>Xem brief gốc ${esc(featured.id.toUpperCase())} ▾</summary>
                 <pre>${esc(formatT8Brief(featured))}</pre>
               </details>
               <div class="card-actions" style="margin-top:12px;">
@@ -311,7 +315,7 @@
       }
       const copyFeat = $('#copy-featured-t8');
       if (copyFeat) {
-        copyFeat.addEventListener('click', () => copyText(formatT8Brief(featured), 'brief VH_B1'));
+        copyFeat.addEventListener('click', () => copyText(formatT8Brief(featured), `brief ${featured.id.toUpperCase()}`));
       }
     }
 
@@ -357,7 +361,7 @@
             <h3 class="card-title">${esc(b.brand_industry)}</h3>
             <p class="card-note">${esc(b.staging_style)}</p>
             <div class="spec-row">
-              <span class="spec-chip">${b.output ? `${D.t8.sampleCredits} cr` : b.room_image}</span>
+              <span class="spec-chip">${b.output ? `${b.output.credits || D.t8.sampleCredits} cr` : b.room_image}</span>
               <span class="spec-chip">${b.output ? '2 bản ảnh sạch' : 'Khóa kết cấu gốc'}</span>
             </div>
             <details class="brief-drawer">
@@ -365,6 +369,7 @@
               <pre>${esc(rawBrief)}</pre>
             </details>
             <div class="card-actions">
+              ${b.output ? `<button class="btn btn-primary-t8 btn-sm" type="button" data-select-ba="${b.id}">Soi Trước / Sau</button>` : ''}
               <button class="btn btn-ghost btn-sm" type="button" data-copy-t8="${b.id}">Sao chép brief</button>
               <a class="btn btn-ghost btn-sm" href="assets/rooms/${esc(b.room_image)}" download>Tải ảnh trống</a>
               <a class="btn btn-ghost btn-sm" href="assets/logos/${brandObj.logo}" download>Logo PNG</a>
@@ -378,6 +383,15 @@
       btn.addEventListener('click', () => {
         const b = D.t8.briefs.find((x) => x.id === btn.dataset.copyT8);
         copyText(formatT8Brief(b), `brief ${b.id.toUpperCase()}`);
+      });
+    });
+
+    $$('[data-select-ba]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.baSelectedId = btn.dataset.selectBa;
+        state.baMode = 'slider';
+        renderT8();
+        $('#t8-featured').scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
 
