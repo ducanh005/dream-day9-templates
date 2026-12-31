@@ -2,10 +2,11 @@
   const D = window.DAY9_DATA;
   const state = {
     tab: new URLSearchParams(window.location.search).get('tab') === 't8' ? 't8' : 't7',
-    t7Brand: 'vinfast',
-    t8Brand: 'vinhomes',
+    t7Brand: 'all',
+    t8Brand: 'all',
     baMode: 'slider',
     baSelectedId: 'vh_b1',
+    lightboxMode: 'board',
   };
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -75,12 +76,46 @@
 
   function syncAmbientForState() {
     if (state.tab === 't7') {
-      const url = T7_CONTEXT_BG[state.t7Brand] || T7_CONTEXT_BG.vinfast;
-      setAmbientBackdrop(url);
+      const key = state.t7Brand === 'all' ? 'vinfast' : state.t7Brand;
+      setAmbientBackdrop(T7_CONTEXT_BG[key] || T7_CONTEXT_BG.vinfast);
     } else {
       const sel = D.t8.briefs.find((b) => b.id === state.baSelectedId && b.output) || D.t8.briefs.find((b) => b.output);
       if (sel && sel.output) setAmbientBackdrop(sel.output.staged);
     }
+  }
+
+  function shortRoomCode(id) {
+    return id.replace('_b', '').toUpperCase();
+  }
+
+  function openLightbox(id, mode) {
+    const item = D.t8.briefs.find((b) => b.id === id && b.output);
+    if (!item) return;
+    state.baSelectedId = id;
+    state.lightboxMode = mode === 'clean' ? 'clean' : 'board';
+    const src = state.lightboxMode === 'clean' ? item.output.clean : item.output.board;
+    const modeLabel = state.lightboxMode === 'clean' ? 'Ảnh sạch gửi khách' : 'Bảng so sánh Trước / Sau';
+    $('#lightbox-img').src = src;
+    $('#lightbox-img').alt = item.brand_industry;
+    $('#lightbox-caption').textContent = `${shortRoomCode(item.id)} · ${item.brand_industry} — ${modeLabel} (${item.output.credits} cr)`;
+    $('#lightbox').hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    $('#lightbox').hidden = true;
+    $('#lightbox-img').src = '';
+    document.body.style.overflow = '';
+  }
+
+  function stepLightbox(delta) {
+    const list = D.t8.briefs.filter((b) => b.output);
+    if (!list.length) return;
+    const idx = Math.max(0, list.findIndex((b) => b.id === state.baSelectedId));
+    const next = list[(idx + delta + list.length) % list.length];
+    openLightbox(next.id, state.lightboxMode);
+    renderT8();
+    syncAmbientForState();
   }
 
   function formatT7Brief(b) {
@@ -150,7 +185,14 @@
   function renderT7() {
     renderPipeline('#t7-pipeline', D.t7.steps, 'accent-t7');
 
-    $('#t7-brands').innerHTML = D.t7.brands.map((br) => {
+    const totalT7Done = D.t7.briefs.filter((x) => x.output).length;
+    const allBtn = `
+      <button class="brand-pill ${state.t7Brand === 'all' ? 'active' : ''}" type="button" data-t7-brand="all">
+        <span>Tất cả 3 ngành</span>
+        <span class="count-tag">${totalT7Done}/${D.t7.briefs.length}</span>
+      </button>
+    `;
+    $('#t7-brands').innerHTML = allBtn + D.t7.brands.map((br) => {
       const list = D.t7.briefs.filter((x) => x.brand_key === br.key);
       const done = list.filter((x) => x.output).length;
       const active = state.t7Brand === br.key ? 'active' : '';
@@ -171,12 +213,18 @@
       });
     });
 
-    const items = D.t7.briefs.filter((x) => x.brand_key === state.t7Brand);
-    const brandObj = D.t7.brands.find((x) => x.key === state.t7Brand);
+    const items = state.t7Brand === 'all'
+      ? D.t7.briefs
+      : D.t7.briefs.filter((x) => x.brand_key === state.t7Brand);
 
-    $('#t7-cards').innerHTML = items.map((b, idx) => {
+    const brandIndexCounter = {};
+    $('#t7-cards').innerHTML = items.map((b) => {
+      brandIndexCounter[b.brand_key] = (brandIndexCounter[b.brand_key] || 0) + 1;
+      const idx = brandIndexCounter[b.brand_key];
+      const brandObj = D.t7.brands.find((x) => x.key === b.brand_key);
       const rows = b.metrics.split('\n').map((line) => line.split('|').map((s) => s.trim()));
       const colors = b.colors ? b.colors.split(',').map((s) => s.trim()) : [];
+      const isAutoColor = !b.colors;
       const barStyle = colors.length >= 2
         ? `background: linear-gradient(90deg, ${colors[0]}, ${colors[1]});`
         : 'background: linear-gradient(90deg, #0f172a, #475569);';
@@ -211,21 +259,25 @@
           </div>
         `;
 
-      const specs = b.output
+      const specs = (b.output
         ? b.output.specs.map((sp) => `<span class="spec-chip">${esc(sp)}</span>`).join('')
-        : `<span class="spec-chip">${rows.length} chỉ số</span><span class="spec-chip">${b.colors ? 'Hex cố định' : 'Tự rút màu logo'}</span>`;
+        : `<span class="spec-chip">${rows.length} chỉ số</span>`)
+        + (isAutoColor ? '<span class="spec-chip auto-chip">✦ Tự rút màu logo</span>' : '');
 
       const rawBrief = formatT7Brief(b);
       return `
-        <article class="brief-card ${b.output ? 'done' : ''} ${b.id === state.baSelectedId ? 'is-selected' : ''}">
+        <article class="brief-card ${b.output ? 'done' : ''}">
           <div class="card-head">
             <div class="card-brand">
               <img src="assets/logos/${brandObj.logo}" alt="${esc(brandObj.name)}" />
-              <span>Brief ${idx + 1}</span>
+              <span>Brief ${idx}</span>
             </div>
-            <span class="badge ${b.output ? 'badge-done' : 'badge-wait'}">
-              ${b.output ? '✓ Đã chạy thật' : 'Chờ chạy Dream'}
-            </span>
+            <div class="badge-stack">
+              ${isAutoColor ? '<span class="badge badge-auto">✦ Tự rút màu</span>' : ''}
+              <span class="badge ${b.output ? 'badge-done' : 'badge-wait'}">
+                ${b.output ? '✓ Đã chạy thật' : 'Chờ chạy Dream'}
+              </span>
+            </div>
           </div>
           ${mediaBlock}
           <div class="card-body">
@@ -244,6 +296,15 @@
         </article>
       `;
     }).join('');
+
+    const t7Videos = $$('#panel-t7 video');
+    t7Videos.forEach((vid) => {
+      vid.addEventListener('play', () => {
+        t7Videos.forEach((other) => {
+          if (other !== vid && !other.paused) other.pause();
+        });
+      });
+    });
 
     $$('[data-copy-t7]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -290,10 +351,25 @@
           </div>
         `;
       } else if (state.baMode === 'board') {
-        stageHtml = `<img class="ba-img-single" src="${esc(o.board)}" alt="Bảng so sánh Trước Sau do Dream đóng gói" />`;
+        stageHtml = `
+          <div class="ba-zoom-wrap" data-open-lightbox="board" title="Bấm để phóng to 100%">
+            <img class="ba-img-single" src="${esc(o.board)}" alt="Bảng so sánh Trước Sau do Dream đóng gói" />
+            <span class="ba-zoom-hint">⤢ Phóng to 100%</span>
+          </div>`;
       } else {
-        stageHtml = `<img class="ba-img-single" src="${esc(o.clean)}" alt="Ảnh sau bày trí sạch có logo và nhãn minh bạch AI" />`;
+        stageHtml = `
+          <div class="ba-zoom-wrap" data-open-lightbox="clean" title="Bấm để phóng to 100%">
+            <img class="ba-img-single" src="${esc(o.clean)}" alt="Ảnh sau bày trí sạch có logo và nhãn minh bạch AI" />
+            <span class="ba-zoom-hint">⤢ Phóng to 100%</span>
+          </div>`;
       }
+
+      const thumbsHtml = D.t8.briefs.filter((x) => x.output).map((item) => `
+        <button class="ba-thumb ${item.id === featured.id ? 'active' : ''}" type="button" data-pick-thumb="${item.id}" title="${esc(item.brand_industry)}">
+          <img src="${esc(item.output.staged)}" alt="${esc(shortRoomCode(item.id))}" />
+          <span>${esc(shortRoomCode(item.id))}</span>
+        </button>
+      `).join('');
 
       $('#t8-featured').innerHTML = `
         <div class="featured-ba">
@@ -325,14 +401,31 @@
                 <pre>${esc(formatT8Brief(featured))}</pre>
               </details>
               <div class="card-actions" style="margin-top:12px;">
+                <button class="btn btn-primary-t8 btn-sm" type="button" id="zoom-featured-t8">⤢ Phóng to</button>
                 <button class="btn btn-ghost btn-sm" type="button" id="copy-featured-t8">Sao chép brief</button>
                 <a class="btn btn-ghost btn-sm" href="${esc(o.board)}" download>Tải bảng so sánh</a>
                 <a class="btn btn-ghost btn-sm" href="${esc(o.clean)}" download>Tải ảnh gửi khách</a>
               </div>
             </div>
           </div>
+          <div class="ba-thumbs" aria-label="Chọn nhanh 9 không gian">${thumbsHtml}</div>
         </div>
       `;
+
+      $$('[data-open-lightbox]').forEach((el) => {
+        el.addEventListener('click', () => openLightbox(featured.id, el.dataset.openLightbox));
+      });
+      const zoomBtn = $('#zoom-featured-t8');
+      if (zoomBtn) {
+        zoomBtn.addEventListener('click', () => openLightbox(featured.id, state.baMode === 'clean' ? 'clean' : 'board'));
+      }
+      $$('[data-pick-thumb]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.baSelectedId = btn.dataset.pickThumb;
+          renderT8();
+          syncAmbientForState();
+        });
+      });
 
       $$('[data-ba-mode]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -356,7 +449,14 @@
       }
     }
 
-    $('#t8-brands').innerHTML = D.t8.brands.map((br) => {
+    const totalT8Done = D.t8.briefs.filter((x) => x.output).length;
+    const allT8Btn = `
+      <button class="brand-pill ${state.t8Brand === 'all' ? 'active' : ''}" type="button" data-t8-brand="all">
+        <span>Tất cả 3 ngành</span>
+        <span class="count-tag">${totalT8Done}/${D.t8.briefs.length}</span>
+      </button>
+    `;
+    $('#t8-brands').innerHTML = allT8Btn + D.t8.brands.map((br) => {
       const list = D.t8.briefs.filter((x) => x.brand_key === br.key);
       const done = list.filter((x) => x.output).length;
       const active = state.t8Brand === br.key ? 'active' : '';
@@ -372,17 +472,24 @@
     $$('[data-t8-brand]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.t8Brand = btn.dataset.t8Brand;
-        const firstInBrand = D.t8.briefs.find((x) => x.brand_key === state.t8Brand && x.output);
-        if (firstInBrand) state.baSelectedId = firstInBrand.id;
+        if (state.t8Brand !== 'all') {
+          const firstInBrand = D.t8.briefs.find((x) => x.brand_key === state.t8Brand && x.output);
+          if (firstInBrand) state.baSelectedId = firstInBrand.id;
+        }
         renderT8();
         syncAmbientForState();
       });
     });
 
-    const items = D.t8.briefs.filter((x) => x.brand_key === state.t8Brand);
-    const brandObj = D.t8.brands.find((x) => x.key === state.t8Brand);
+    const items = state.t8Brand === 'all'
+      ? D.t8.briefs
+      : D.t8.briefs.filter((x) => x.brand_key === state.t8Brand);
+    const t8IdxCounter = {};
 
-    $('#t8-cards').innerHTML = items.map((b, idx) => {
+    $('#t8-cards').innerHTML = items.map((b) => {
+      t8IdxCounter[b.brand_key] = (t8IdxCounter[b.brand_key] || 0) + 1;
+      const idx = t8IdxCounter[b.brand_key];
+      const brandObj = D.t8.brands.find((x) => x.key === b.brand_key);
       const rawBrief = formatT8Brief(b);
       const imgSrc = b.output ? b.output.clean : `assets/rooms/${b.room_image}`;
       return `
@@ -390,7 +497,7 @@
           <div class="card-head">
             <div class="card-brand">
               <img class="${brandObj.darkLogo ? 'dark-pill' : ''}" src="assets/logos/${brandObj.logo}" alt="${esc(brandObj.name)}" />
-              <span>Brief ${idx + 1}</span>
+              <span>Brief ${idx}</span>
             </div>
             <span class="badge ${b.output ? 'badge-done' : 'badge-wait'}">
               ${b.output ? '✓ Đã chạy thật' : 'Ảnh gốc sẵn sàng'}
@@ -539,6 +646,20 @@
 
   $$('.tab-btn').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
   $('#copy-page-url').addEventListener('click', () => copyText(window.location.href, 'link trang Day 9'));
+
+  // Lightbox controls
+  $('#lightbox-close').addEventListener('click', closeLightbox);
+  $('#lightbox-prev').addEventListener('click', () => stepLightbox(-1));
+  $('#lightbox-next').addEventListener('click', () => stepLightbox(1));
+  $('#lightbox').addEventListener('click', (e) => {
+    if (e.target.id === 'lightbox') closeLightbox();
+  });
+  document.addEventListener('keydown', (e) => {
+    if ($('#lightbox').hidden) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') stepLightbox(-1);
+    if (e.key === 'ArrowRight') stepLightbox(1);
+  });
 
   renderGlobalStats();
   renderT7();
