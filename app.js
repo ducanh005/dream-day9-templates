@@ -214,7 +214,6 @@
       });
     });
 
-    renderAuditGrid('#t7-audit', D.t7.audit);
     renderRoi('#t7-roi', {
       id: 't7',
       unitLabel: 'clip số liệu',
@@ -395,7 +394,6 @@
       });
     });
 
-    renderAuditGrid('#t8-audit', D.t8.audit);
     renderRoi('#t8-roi', {
       id: 't8',
       unitLabel: 'không gian',
@@ -408,15 +406,6 @@
       creditPerUnit: D.t8.sampleCredits,
       notes: D.t8.roiNotes,
     });
-  }
-
-  function renderAuditGrid(selector, list) {
-    $(selector).innerHTML = list.map((a) => `
-      <article class="audit-card">
-        <h4>${esc(a.title)}</h4>
-        <p>${esc(a.body)}</p>
-      </article>
-    `).join('');
   }
 
   function renderRoi(selector, cfg) {

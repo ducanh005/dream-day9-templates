@@ -276,20 +276,6 @@ window.DAY9_DATA = {
       "<strong>Thuê ngoài thường gặp:</strong> 80–200 USD/clip motion graphics số liệu ngắn, mất 2–5 ngày chờ kịch bản và sửa lỗi sai số.",
       "<strong>Nhu cầu lặp lại quanh năm:</strong> báo cáo quý/tháng, ra mắt mẫu xe mới, cập nhật số trạm sạc, họp cổ đông, truyền thông nội bộ.",
       "<strong>Lợi thế Template #7:</strong> mã Python vẽ trực tiếp số liệu và dấu tiếng Việt nên <strong>0% rủi ro AI viết sai số</strong>, trung bình thật <strong>913 credit/clip</strong> (đo trên 9 lượt)."
-    ],
-    "audit": [
-      {
-        "title": "Đủ 9/9 lượt trên bản khóa v2",
-        "body": "3 brand khác ngành (VinFast, V-Green, FPT) × 3 brief, không sửa gì bên trong v2. Bao gồm 2 brief để trống mã màu (vg_b2, fpt_b2) để tự rút màu từ logo. Tổng tích lũy workflow: 8.611 credit (TB ~913 cr/clip)."
-      },
-      {
-        "title": "Đã xử lý 3 góp ý v1 trong v2",
-        "body": "Ngắt tiêu đề thông minh ngay sau dấu hai chấm (không gãy từ ghép), lấp đầy giây 0,8s và đáy khung bằng thẻ kính + lưới sáng, đảo thanh thời gian sạc kèm nhãn Càng nhanh càng tốt."
-      },
-      {
-        "title": "Sẵn sàng chia sẻ & dùng lại",
-        "body": "Đã bật Chia sẻ trong thương hiệu và tạo Liên kết bản chụp trên Vita Dream. Mọi clip 1080×1920 24fps dài 10,5s đã nén nhẹ dưới 4 MB để xem trực tiếp trên GitHub Pages."
-      }
     ]
   },
   "t8": {
@@ -611,20 +597,6 @@ window.DAY9_DATA = {
       "<strong>Dựng 3D / bày thật truyền thống:</strong> 120–350 USD/phòng, mất 3–7 ngày chờ bản vẽ; khách môi giới/cho thuê phải chờ rất lâu mới có ảnh gửi.",
       "<strong>Áp lực chốt nhanh:</strong> căn hộ trống, ki-ốt chưa có khách thuê hoặc villa chờ nâng cấp càng nằm trống lâu càng tốn chi phí cơ hội.",
       "<strong>Lợi thế Template #8:</strong> ảnh thật tải lên ra ngay 2 bản sạch (bảng Trước/Sau + ảnh gửi khách) trong vài phút, trung bình thật <strong>654 credit/phòng</strong> (đo trên 9 lượt)."
-    ],
-    "audit": [
-      {
-        "title": "Đủ 9/9 lượt trên bản khóa v2",
-        "body": "3 brand khác ngành (Vinhomes, Vincom Retail, Vinpearl) × 3 brief trên 9 ảnh hiện trạng trống thật, không sửa gì bên trong v2. Tổng tích lũy workflow: 6.251 credit (TB ~654 cr/phòng)."
-      },
-      {
-        "title": "Đã xử lý 2 lỗi v1 trong v2",
-        "body": "Thêm dải đỉnh #0F172A tránh đè nhãn AI trắng của Dream lên tiêu đề; đổi 2 khung so sánh sang đúng 4:3 (956×717) giữ trọn sofa và tranh; thêm hộp Kết cấu giữ nguyên."
-      },
-      {
-        "title": "Tự đổi nền thẻ logo thông minh",
-        "body": "Tự nhận diện độ sáng logo để đặt thẻ trắng cho Vinhomes/Vincom Retail và thẻ xanh đậm #0D2240 cho logo chữ trắng Vinpearl. Đã bật Chia sẻ và tạo Liên kết bản chụp."
-      }
     ]
   }
 };
